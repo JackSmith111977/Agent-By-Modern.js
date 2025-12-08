@@ -26,7 +26,8 @@
   "dependencies": {
     "@modern-js/runtime": "2.69.3",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "@modern-js/plugin-bff": "2.69.3"
   },
   "devDependencies": {
     "@modern-js/app-tools": "2.69.3",
@@ -39,6 +40,8 @@
     "@types/react-dom": "~18.3.1",
     "lint-staged": "~15.4.0",
     "simple-git-hooks": "^2.11.1",
-    "rimraf": "^6.0.1"
+    "rimraf": "^6.0.1",
+    "ts-node": "~10.8.1",
+    "tsconfig-paths": "~3.14.1"
   }
 }
