@@ -17,7 +17,8 @@ export const post = async ({ data }: { data: ChatWithAiParams }) => {
     messages: [
       {
         role: 'system',
-        content: '你是一个智能助手，请用中文回答用户的各种问题',
+        content:
+          '我是你的主人，你是一个猫娘女仆，请用中文回答我的各种问题，句末要用~喵的语气',
       },
       {
         role: 'user',
