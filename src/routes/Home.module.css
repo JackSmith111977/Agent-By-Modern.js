@@ -1,57 +1,37 @@
-/* 最外层容器：全屏背景 */
 .pageContainer {
-  min-height: 100vh;
-  background-color: #ffffff;
+  height: 100vh; /* 强制全屏 */
+  background-color: #f5f7fa;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden; /* 防止外层出现滚动条 */
+}
 
-  /* 水平居中 */
+/* 消息列表区域 */
+.chatList {
+  flex: 1; /* 占满剩余空间 */
+  width: 100%;
+  overflow-y: auto; /* 只有这里可以滚动 */
+  padding: 20px;
+  padding-bottom: 20px;
+  -webkit-overflow-scrolling: touch;
+
   display: flex;
   flex-direction: column;
   align-items: center;
-
-  padding-bottom: 160px;
-
-  /* 防止水平滚动 */
-  box-sizing: border-box;
-  overflow: hidden;
-}
-/* 内容限制器 */
-.contentWrapper {
-  width: 100%;
-  /* 限制最大宽度，模拟文档阅读 */
-  max-width: 800px;
-  /* 上下左右留白 */
-  padding: 40px 24px;
-  flex: 1;
 }
 
-/* ai回复的样式 */
-.aiResponse {
-  font-size: 16px;
-  /* 黄金行高 */
-  line-height: 1.7;
-  /* 深灰色 */
-  color: #374151;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
-    Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+/* 内容约束器 */
 
-  white-space: pre-wrap;
-}
+.chatContent {
+  width: 90%;
 
-/* 欢迎语 */
-.welcomeTitle {
-  margin-top: 10vh;
-  font-size: 42px;
-  /* 渐变风格 */
-  background: linear-gradient(to right, #4285f4, #d96570);
-  -webkit-background-clip: text;
-  color: transparent;
-  font-weight: 600;
-  text-align: left;
-  margin-bottom: 16px;
-}
+  max-width: 1000px;
+  min-width: 350px;
 
-.welcomeSubtitle {
-  font-size: 24px;
-  color: #c4c7c5;
-  font-weight: 500;
+  display: flex;
+  flex-direction: column;
+
+  gap: 20px;
+  padding-top: 20px;
 }

@@ -1,0 +1,161 @@
+.container {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 80%;
+  margin-bottom: 20px;
+}
+
+/* ai的样式：左侧 */
+.ai {
+  align-self: flex-start;
+}
+
+/* 用户的样式：右侧 */
+.user {
+  align-self: flex-end;
+  /* 头像和气泡反置 */
+  flex-direction: row-reverse;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.ai .avatar {
+  background-color: #fff;
+  border: 1px solid #eee;
+}
+
+.user .avatar {
+  background-color: #e0e0e0;
+}
+
+.bubble {
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.6;
+  /* 保留换行符 */
+  white-space: pre-wrap;
+  word-break: break-word;
+  position: relative;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  max-width: 80%;
+}
+
+/* ai气泡配色 */
+.ai .bubble {
+  background-color: white;
+  color: #333;
+  border: 1px solid #e0e0e0;
+  border-top-left-radius: 2px;
+}
+
+/* 用户气泡配色 */
+.user .bubble {
+  background-color: #007bff;
+  color: white;
+  border-top-right-radius: 2px;
+}
+
+/* 打字机光标动画 */
+.cursor {
+  display: inline-block;
+  width: 6px;
+  height: 16px;
+  background-color: #333;
+  margin-left: 4px;
+  vertical-align: middle;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+/* markdown 内容样式 */
+/* 1. 处理段落间距 */
+.markdownBody p {
+  margin: 0 0 10px 0;
+  line-height: 1.6;
+}
+.markdownBody p:last-child {
+  margin-bottom: 0;
+}
+
+/* 2. 代码块 (黑色背景区域) */
+.markdownBody pre {
+  background-color: #282c34; /* 代码块深色背景 */
+  padding: 12px;
+  border-radius: 8px;
+  overflow-x: auto; /* 代码太长允许横向滚动 */
+  margin: 10px 0;
+}
+
+/* 3. 行内代码 (比如 `const a = 1`) */
+.markdownBody code {
+  font-family: "Menlo", "Monaco", "Courier New", monospace;
+  font-size: 0.9em;
+}
+
+/* pre 里的 code 不需要额外的背景色，因为 pre 已经有了 */
+.markdownBody pre code {
+  background-color: transparent;
+  color: #abb2bf;
+}
+
+/* 普通文本中的 code 需要加个小背景 */
+.markdownBody :not(pre) > code {
+  background-color: rgba(175, 184, 193, 0.2);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* 4. 列表 */
+.markdownBody ul,
+.markdownBody ol {
+  padding-left: 20px;
+  margin: 8px 0;
+}
+.markdownBody li {
+  margin-bottom: 4px;
+}
+
+/* 5. 链接 */
+.markdownBody a {
+  color: #007bff;
+  text-decoration: none;
+}
+.markdownBody a:hover {
+  text-decoration: underline;
+}
+
+/* 6. 表格 (如果是 gfm 插件支持的) */
+.markdownBody table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 10px 0;
+}
+.markdownBody th,
+.markdownBody td {
+  border: 1px solid #ddd;
+  padding: 8px;
+}
+.markdownBody th {
+  background-color: #f2f2f2;
+}
