@@ -2,6 +2,7 @@ import { Helmet } from '@modern-js/runtime/head';
 import './index.css';
 import { AgentForm } from '@/component/AgentForm';
 import { ChatBubble } from '@/component/ChatBubble';
+import { ThinkingBox } from '@/component/ThinkingBox';
 import { post as addMessage, get as getMessages } from '@api/messages';
 import { useEffect, useRef, useState } from 'react';
 import homeStyles from './Home.module.css';
@@ -10,19 +11,21 @@ interface Message {
   id: string;
   role: 'user' | 'assistant';
   content: string;
+  reasoning?: string;
 }
 
 interface MongoMessage {
   _id: string;
   role: 'user' | 'assistant';
   content: string;
+  reasoning?: string;
 }
 
 const generateId = () =>
   Math.random().toString(36).slice(2, 9) + Date.now().toString(36);
 
 // 定义 LocalStorage 的键名
-const STORAGE_KEY = 'chat_history_cache';
+const STORAGE_KEY = 'chat_history_v2'; // 升级 Key 避免旧数据冲突
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([
@@ -70,6 +73,7 @@ export default function Home() {
             id: item._id,
             role: item.role,
             content: item.content,
+            reasoning: item.reasoning || '',
           }));
           // 这里更新 State 后，下方的 useEffect 会自动更新 LocalStorage
           setMessages(formatted);
@@ -95,6 +99,7 @@ export default function Home() {
   // --- 3. 滚动逻辑 ---
   useEffect(() => {
     if (messages.length === 0) return;
+    if (isLoading) console.log('1');
     const timer = setTimeout(() => {
       messagesEndRef.current?.scrollIntoView({
         behavior: 'smooth',
@@ -102,22 +107,23 @@ export default function Home() {
       });
     }, 100); // 稍微增加延时确保渲染完成
     return () => clearTimeout(timer);
-  }, [messages]);
+  }, [messages, isLoading]);
 
   // DB 保存函数 (不变)
   const saveMessageToDB = async (
     role: 'user' | 'assistant',
     content: string,
+    reasoning?: string,
   ) => {
     try {
-      await addMessage({ data: { role, content } });
+      await addMessage({ data: { role, content, reasoning } });
     } catch (err) {
       console.error(`DB Save Error (${role}):`, err);
     }
   };
 
-  // 对话逻辑 (基本不变，去掉了乐观更新里手动的 localStorage 操作，因为有 useEffect 托管了)
-  const streamChat = async (userMessage: string) => {
+  // 对话逻辑
+  const streamChat = async (userMessage: string, useDeepThinking: boolean) => {
     if (isLoading) return;
     setIsLoading(true);
 
@@ -139,20 +145,24 @@ export default function Home() {
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: historyPayload }),
+        body: JSON.stringify({
+          messages: historyPayload,
+          isDeepThinking: useDeepThinking,
+        }),
       });
 
       if (!response.ok || !response.body) throw new Error(response.statusText);
 
       setMessages(prev => [
         ...prev,
-        { id: generateId(), role: 'assistant', content: '' },
+        { id: generateId(), role: 'assistant', content: '', reasoning: '' },
       ]);
 
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let done = false;
-      let fullAiResponse = '';
+      let fullContent = '';
+      let fullReasoning = '';
 
       while (!done) {
         const { value, done: doneReading } = await reader.read();
@@ -166,16 +176,26 @@ export default function Home() {
               if (jsonStr === '[DONE]') break;
               try {
                 const parsed = JSON.parse(jsonStr);
-                const delta = parsed.choices?.[0]?.delta?.content || '';
-                if (delta) {
-                  fullAiResponse += delta;
+
+                const delta = parsed.choices?.[0]?.delta;
+
+                const deltaContent = delta?.content || '';
+                const deltaReasoning = delta?.reasoning_content || '';
+
+                if (deltaContent || deltaReasoning) {
+                  fullContent += deltaContent;
+                  fullReasoning += deltaReasoning;
                   // 流式更新 State -> 触发 useEffect 实时保存本地
                   setMessages(prev => {
                     const lastMsg = prev[prev.length - 1];
                     const newMsgs = prev.slice(0, -1);
                     return [
                       ...newMsgs,
-                      { ...lastMsg, content: lastMsg.content + delta },
+                      {
+                        ...lastMsg,
+                        content: lastMsg.content + deltaContent,
+                        reasoning: (lastMsg.reasoning || '') + deltaReasoning,
+                      },
                     ];
                   });
                 }
@@ -187,8 +207,8 @@ export default function Home() {
         }
       }
 
-      if (fullAiResponse) {
-        saveMessageToDB('assistant', fullAiResponse);
+      if (fullContent || fullReasoning) {
+        saveMessageToDB('assistant', fullContent, fullReasoning);
       }
     } catch (e) {
       console.error(e);
@@ -201,7 +221,8 @@ export default function Home() {
     }
   };
 
-  const handleSubmit = (msg: string) => streamChat(msg);
+  const handleSubmit = (msg: string, isDeepThinking: boolean) =>
+    streamChat(msg, isDeepThinking);
 
   return (
     <div className={homeStyles.pageContainer}>
@@ -227,18 +248,37 @@ export default function Home() {
 
       <div className={homeStyles.chatList}>
         <div className={homeStyles.chatContent}>
-          {messages.map((msg, index) => (
-            <ChatBubble
-              key={msg.id}
-              role={msg.role}
-              content={msg.content}
-              isTyping={
-                index === messages.length - 1 &&
-                isLoading &&
-                msg.role === 'assistant'
-              }
-            />
-          ))}
+          {messages.map((msg, index) => {
+            const isLastMsg = index === messages.length - 1;
+            return (
+              <div key={msg.id} style={{ marginBottom: '16px' }}>
+                {/* 1. 思考框: 仅当是助手消息且有思考内容时显示 */}
+                {msg.role === 'assistant' && msg.reasoning && (
+                  <div style={{ marginLeft: '48px', marginRight: '16px' }}>
+                    <ThinkingBox
+                      content={msg.reasoning}
+                      // 只有当是最后一条，正在加载，且正文还没出来时，才显示 Loading 状态
+                      isTyping={isLastMsg && isLoading && !msg.content}
+                    />
+                  </div>
+                )}
+
+                {/* 2. 气泡: 如果有正文，或者思考结束了但没正文(防止空)时显示 */}
+                {(msg.content ||
+                  (!msg.reasoning && msg.role === 'assistant')) && (
+                  <ChatBubble
+                    role={msg.role}
+                    content={msg.content}
+                    isTyping={
+                      isLastMsg && isLoading && !msg.reasoning // 如果思考还在继续，气泡就不显示光标，等思考完了气泡再打字
+                    }
+                  />
+                )}
+              </div>
+            );
+          })}
+
+          {/* 垫片：防止被表单遮挡 */}
           <div
             ref={messagesEndRef}
             style={{ height: '320px', flexShrink: 0 }}

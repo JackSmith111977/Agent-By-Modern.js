@@ -70,6 +70,7 @@ export const MessageModel =
       userId: { type: String, required: true, index: true },
       role: { type: String, required: true },
       content: { type: String, required: true },
+      reasoning: { type: String, required: false },
       createdAt: { type: Date, default: Date.now },
     }),
   );

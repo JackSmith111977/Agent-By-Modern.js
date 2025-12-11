@@ -3,6 +3,7 @@ interface ChatWithAiParams {
     role: 'user' | 'assistant';
     content: string;
   }[];
+  isDeepThinking?: boolean;
 }
 
 const SYSTEM_PROMPT = `
@@ -55,7 +56,7 @@ const SYSTEM_PROMPT = `
 
 export const post = async ({ data }: { data: ChatWithAiParams }) => {
   // 获取完整历史消息
-  const { messages: historyMessages } = data;
+  const { messages: historyMessages, isDeepThinking } = data;
 
   // 1. 获取API Key
   const apiKey = process.env.ARK_API_KEY;
@@ -77,6 +78,9 @@ export const post = async ({ data }: { data: ChatWithAiParams }) => {
       },
       ...historyMessages,
     ],
+    thinking: {
+      type: isDeepThinking ? 'enabled' : 'disabled',
+    },
   };
 
   console.log('payload:', payload);

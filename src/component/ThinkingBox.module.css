@@ -1,0 +1,76 @@
+.container {
+  margin-bottom: 12px;
+  margin-left: 4px;
+  padding-left: 12px;
+  border-left: 2px solid #e5e7eb; /* 浅灰色左边框 */
+  max-width: 90%;
+  transition: border-color 0.2s;
+}
+
+.container:hover {
+  border-left-color: #d1d5db; /* 鼠标悬停时边框加深 */
+}
+
+.header {
+  background: none;
+  border: none;
+  padding: 0; /* 或者保留 padding-bottom: 4px */
+  text-align: left; /* 确保文字左对齐 */
+  font-family: inherit; /* 继承字体 */
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  color: #6b7280; /* 灰色文字 */
+  user-select: none;
+  transition: color 0.2s;
+  padding-bottom: 4px;
+}
+
+.header:hover {
+  color: #374151; /* 悬停时文字变深 */
+}
+
+/* 箭头动画 */
+.arrow {
+  display: inline-block;
+  margin-right: 6px;
+  font-size: 10px;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.arrowExpanded {
+  transform: rotate(90deg);
+}
+
+/* 思考中的 Loading 动画 */
+.loadingIcon {
+  margin-left: 8px;
+  animation: spin 1.5s linear infinite;
+  font-size: 12px;
+}
+
+/* 内容区域 */
+.content {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #4b5563; /* 深灰色 */
+  /* 使用等宽字体，更有“日志”或“代码”的感觉 */
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  background-color: rgba(243, 244, 246, 0.6); /* 极淡的灰色背景 */
+  padding: 8px 12px;
+  border-radius: 6px;
+  white-space: pre-wrap; /* 保留换行和空格 */
+  border: 1px solid #f3f4f6;
+  margin-top: 4px;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -7,6 +7,7 @@ const GLOBAL_ID = 'global_master_user';
 interface CreateMessageData {
   role: 'user' | 'assistant';
   content: string;
+  reasoning?: string;
 }
 
 /**
@@ -43,7 +44,7 @@ export const post = async ({ data }: { data: CreateMessageData }) => {
   try {
     await connectToDB();
 
-    const { role, content } = data;
+    const { role, content, reasoning } = data;
 
     // 简单校验
     if (!content) {
@@ -57,6 +58,7 @@ export const post = async ({ data }: { data: CreateMessageData }) => {
       userId: GLOBAL_ID,
       role,
       content,
+      reasoning,
     });
 
     // 直接返回创建成功的对象

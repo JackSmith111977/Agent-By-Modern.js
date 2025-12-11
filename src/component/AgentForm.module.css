@@ -1,5 +1,4 @@
-/* 外层固定容器 */
-.fixedFooterContainer {
+/* 外层固定容器 */ .fixedFooterContainer {
   position: fixed;
   bottom: 0;
   left: 0;
@@ -146,4 +145,62 @@
   .card:hover {
     transform: none;
   }
+}
+
+.footerRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #f0f0f0;
+}
+
+/* 开关整体容器 */
+.toggleLabel {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  color: #666;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* 隐藏原生 checkbox */
+.toggleInput {
+  display: none;
+}
+
+/* 轨道 */
+.toggleTrack {
+  width: 32px;
+  height: 18px;
+  background-color: #e5e7eb;
+  border-radius: 20px;
+  position: relative;
+  margin-right: 8px;
+  transition: background-color 0.3s ease;
+}
+
+/* 滑块 */
+.toggleTrack::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  background-color: white;
+  border-radius: 50%;
+  transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.5, 1);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+/* 选中状态 */
+.toggleInput:checked + .toggleTrack {
+  background-color: #10b981; /* 绿色代表开启 */
+}
+
+.toggleInput:checked + .toggleTrack::after {
+  transform: translateX(14px);
 }
