@@ -1,12 +1,13 @@
 # Global AI Chat Application
 
-一个基于 Modern.js 构建的全栈 AI 聊天应用，支持深度思考模式和云端数据库存储。
+一个基于 Modern.js 构建的全栈 AI 聊天应用，支持深度思考模式、联网搜索功能和云端数据库存储。
 
 ## 项目概述
 
 这是一个智能聊天应用，集成了 AI 对话功能，具有以下特色功能：
 - 与 AI 助手进行实时对话
 - 深度思考模式，可以看到 AI 的思考过程
+- 联网搜索功能，可以获取实时网络信息
 - 本地缓存加速和云端数据库持久化存储
 - Markdown 格式消息支持和代码高亮显示
 - 响应式设计，适配不同设备屏幕
@@ -18,6 +19,7 @@
 - **后端框架**: Modern.js BFF (Backend for Frontend)
 - **数据库**: MongoDB (通过 Mongoose)
 - **AI 集成**: DeepSeek API
+- **搜索引擎集成**: Tavily API
 - **样式**: CSS Modules
 - **代码规范**: Biome
 
@@ -48,6 +50,7 @@
 - 集成 DeepSeek AI 模型
 - 支持流式响应，实现实时打字机效果
 - 提供深度思考模式，可查看 AI 的推理过程
+- 提供联网搜索功能，可获取实时网络信息
 
 ### 2. 消息管理
 - 本地缓存：使用 localStorage 实现快速访问
@@ -70,6 +73,9 @@ MONGODB_URI=mongodb+srv://<username>:<password>@<cluster-url>/<database>?retryWr
 
 # AI API 密钥
 ARK_API_KEY=your_api_key_here
+
+# Tavily 搜索 API 密钥
+TAVILY_API_KEY=your_tavily_api_key_here
 ```
 
 ## 开发指南
@@ -94,7 +100,7 @@ pnpm dev
 
 ## 组件说明
 ### AgentForm
-聊天输入组件，包含文本输入框和深度思考开关。
+聊天输入组件，包含文本输入框、深度思考开关和联网搜索开关。
 
 ### ChatBubble
 聊天气泡组件，根据角色（用户/助手）显示不同的样式和头像。
@@ -104,7 +110,7 @@ pnpm dev
 
 ## API 接口
 ### /api/chat
-与 AI 进行对话的接口，支持流式响应。
+与 AI 进行对话的接口，支持流式响应、深度思考模式和联网搜索功能。
 
 ### /api/messages
 管理对话历史的接口，支持获取和保存消息。
@@ -118,6 +124,7 @@ pnpm dev
   content: string,    // 消息内容
   reasoning: string,  // 推理过程（仅助手消息）
   createdAt: Date
+}
 ~~~
 
 ### 许可证

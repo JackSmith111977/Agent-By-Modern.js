@@ -4,6 +4,13 @@ interface ChatWithAiParams {
     content: string;
   }[];
   isDeepThinking?: boolean;
+  isWebSearch?: boolean;
+}
+
+interface TavilyItem {
+  title: string;
+  content: string;
+  url: string;
 }
 
 const SYSTEM_PROMPT = `
@@ -54,15 +61,115 @@ const SYSTEM_PROMPT = `
 输出：\`\`\`目标设定：建议设定一个目标为“每天阅读至少10页书籍，并在一个月内完成一本书的阅读”。通过记录每天的阅读页数和完成的书籍数量来衡量效果。回答：你可以从选择一本你感兴趣的书开始，比如小说或自我提升类书籍，每天安排固定的时间阅读，比如睡前30分钟。这样既能培养习惯，又能放松心情。\`\`\`
 `;
 
+// 1. 封装 Tavily 搜索工具
+async function searchTavily(query: string) {
+  const apiKey = process.env.TAVILY_API_KEY;
+  if (!apiKey) {
+    console.warn('Missing TAVILY_API_KEY');
+    return null;
+  }
+
+  try {
+    console.log(`Calling Tavily API for query: ${query}`);
+
+    const response = await fetch('https://api.tavily.com/search', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        api_key: apiKey,
+        query: query,
+        search_depth: 'basic', // 'advanced' 会更慢但更全
+        include_answer: true, // 让 Tavily 直接生成一段简短回答
+        max_results: 3, // 限制条数，节省 Token
+      }),
+    });
+
+    // 1. 检查 HTTP 状态
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error(
+        '❌ Tavily API Response Error:',
+        response.status,
+        errorText,
+      );
+      return null; // 返回 null，不干扰后续流程
+    }
+
+    const data = await response.json();
+
+    // 2. 检查是否有有效结果
+    if (!data.results || data.results.length === 0) {
+      console.warn('⚠️ Tavily returned no results.');
+      return null;
+    }
+
+    // 构造参考资料文本
+    let context = '【搜索结果 (由 Tavily 提供)】:\n';
+
+    // 如果 Tavily 生成了直接回答，优先放入
+    if (data.answer) {
+      context += `Summary: ${data.answer}\n\n`;
+    }
+
+    // 拼接具体的来源
+    if (Array.isArray(data.results)) {
+      data.results.forEach((item: TavilyItem, index: number) => {
+        context += `[${index + 1}] ${item.title}\n   Source: ${item.content}\n   URL: ${item.url}\n\n`;
+      });
+    }
+
+    return context;
+  } catch (error) {
+    console.error('Tavily Search Error:', error);
+    return null;
+  }
+}
+
 export const post = async ({ data }: { data: ChatWithAiParams }) => {
   // 获取完整历史消息
-  const { messages: historyMessages, isDeepThinking } = data;
+  const { messages: historyMessages, isDeepThinking, isWebSearch } = data;
 
   // 1. 获取API Key
   const apiKey = process.env.ARK_API_KEY;
 
   if (!apiKey) {
     throw new Error('API Key is missing');
+  }
+
+  // 深拷贝一份消息列表，以免修改影响原始引用（虽然这里是新请求，习惯好一点）
+  const finalMessages = [...historyMessages];
+
+  // 2. 如果开启了联网搜索，执行 RAG 逻辑
+  if (isWebSearch) {
+    // 获取用户最新的一条消息
+    const lastMessage = finalMessages[finalMessages.length - 1];
+
+    if (lastMessage && lastMessage.role === 'user') {
+      console.log('🔍 正在调用 Tavily 搜索:', lastMessage.content);
+
+      const searchContext = await searchTavily(lastMessage.content);
+
+      if (searchContext) {
+        // 核心技巧：修改用户的 Prompt，把搜索结果塞进去
+        // 这样模型就会觉得自己“知道”这些信息
+        const newContent = `
+以下是关于这个问题的互联网实时搜索结果：
+---
+${searchContext}
+---
+请基于上述搜索结果以及你的已有知识，回答用户的问题：
+${lastMessage.content}
+        `;
+
+        // 替换最后一条消息的内容
+        finalMessages[finalMessages.length - 1] = {
+          ...lastMessage,
+          content: newContent,
+        };
+      }
+    }
   }
 
   // 2. 准备请求数据
@@ -76,14 +183,18 @@ export const post = async ({ data }: { data: ChatWithAiParams }) => {
         role: 'system',
         content: SYSTEM_PROMPT,
       },
-      ...historyMessages,
+      ...finalMessages,
     ],
     thinking: {
       type: isDeepThinking ? 'enabled' : 'disabled',
     },
   };
 
-  console.log('payload:', payload);
+  // 打印最后发送给大模型的内容，用于调试
+  console.log(
+    '📤 Sending to LLM (User Content):',
+    payload.messages[payload.messages.length - 1].content,
+  );
 
   try {
     // 3. 发送请求

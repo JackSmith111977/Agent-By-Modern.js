@@ -123,7 +123,11 @@ export default function Home() {
   };
 
   // 对话逻辑
-  const streamChat = async (userMessage: string, useDeepThinking: boolean) => {
+  const streamChat = async (
+    userMessage: string,
+    useDeepThinking: boolean,
+    useWebSearch: boolean,
+  ) => {
     if (isLoading) return;
     setIsLoading(true);
 
@@ -148,6 +152,7 @@ export default function Home() {
         body: JSON.stringify({
           messages: historyPayload,
           isDeepThinking: useDeepThinking,
+          isWebSearch: useWebSearch,
         }),
       });
 
@@ -221,8 +226,11 @@ export default function Home() {
     }
   };
 
-  const handleSubmit = (msg: string, isDeepThinking: boolean) =>
-    streamChat(msg, isDeepThinking);
+  const handleSubmit = (
+    msg: string,
+    isDeepThinking: boolean,
+    isWebSearch: boolean,
+  ) => streamChat(msg, isDeepThinking, isWebSearch);
 
   return (
     <div className={homeStyles.pageContainer}>
