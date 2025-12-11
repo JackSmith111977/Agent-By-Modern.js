@@ -66,7 +66,8 @@ export const post = async ({ data }: { data: ChatWithAiParams }) => {
 
   // 2. 准备请求数据
   const payload = {
-    model: 'doubao-seed-code-preview-251028',
+    // model: 'doubao-seed-code-preview-251028',
+    model: 'deepseek-v3-2-251201',
     // 流式输出
     stream: true,
     messages: [
