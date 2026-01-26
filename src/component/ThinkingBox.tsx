@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import styles from './ThinkingBox.module.css';
 
 interface ThinkingBoxProps {
@@ -6,10 +6,16 @@ interface ThinkingBoxProps {
   isTyping?: boolean;
 }
 
-export function ThinkingBox({ content, isTyping }: ThinkingBoxProps) {
+export const ThinkingBox = memo(({ content, isTyping }: ThinkingBoxProps) => {
   const [isExpanded, setIsExpanded] = useState(true);
 
   if (!content && !isTyping) return null;
+
+  useEffect(() => {
+    if (!isTyping) {
+      setIsExpanded(false);
+    }
+  }, [isTyping]);
 
   return (
     <div className={styles.container}>
@@ -40,4 +46,4 @@ export function ThinkingBox({ content, isTyping }: ThinkingBoxProps) {
       )}
     </div>
   );
-}
+});
